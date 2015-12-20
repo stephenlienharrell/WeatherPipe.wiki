@@ -23,6 +23,14 @@ TYPEA is defined as the output of the mapper and input of the reducer. TYPEB is 
 TYPEA and TYPEB can only be types that are [serializable](http://www.tutorialspoint.com/java/java_serialization.htm)
 
 ### Adding new libraries
+In order to add new libraries you must add them to the build.gradle file. There is a stanza that looks like this:
+
+    dependencies {
+        compile 'com.amazonaws:aws-java-sdk:1.10.30'
+        compile 'org.apache.logging.log4j:log4j-core:2.4'
+    }
+
+You can find these maven artifacts on site like [mvnrepo](http://mvnrepository.com/). Just add your maven artifact with the compile directive. Then when you run the tool again the appropriate libraries will be downloaded and wrapped into the MapReduce jar file. If you are using eclipse don't forget to run "gradle eclipse" to rebuild your class path.
 
 ### Setting up Eclipse
 
