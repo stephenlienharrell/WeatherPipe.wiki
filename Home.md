@@ -11,6 +11,7 @@ With these steps to get started you can run a simple analysis from the examples.
 * In the WeatherPipe/bin directory you can run ./WeatherPipe -s "01/01/2010 07:30:00" -e "01/01/2010 23:00:00" -st KIND
 * Once the job has finished you can find the output in a directory that looks similar to ./WeatherPipeJob2015-12-21T06.07.824 
 * If you used the default analysis the output will be in jsonOutputFile
+* Start [using Eclipse](#eclipseinstructions) to write your own analysis
 
 
 <a name="ResearcherMapReduceAnalysis"></a>
@@ -47,6 +48,7 @@ You may want to use other libraries in your analysis. In order to add new librar
 
 You can find these maven artifacts on site like [mvnrepo](http://mvnrepository.com/). Just add your maven artifact with the compile directive. Then when you run the tool again the appropriate libraries will be downloaded and wrapped into the MapReduce jar file. If you are using eclipse don't forget to run "gradle eclipse" to rebuild your class path.
 
+<a name="eclipseinstructions"></a>
 ### Instructions for Setting up Eclipse with WeatherPipe
 
 1. Unzip the WeatherPipe.{zip|tar}
