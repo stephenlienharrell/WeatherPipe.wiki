@@ -9,6 +9,8 @@ With these steps to get started you can run a simple analysis from the examples.
 * Create default EMR roles by running $ aws emr create-default-roles 
 * Copy an example analysis from the WeatherPipe/ExampleAnalysis directory to WeatherPipe/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java OR use the one that is provided by default.
 * In the WeatherPipe/bin directory you can run ./WeatherPipe -s "01/01/2010 07:30:00" -e "01/01/2010 23:00:00" -st KIND
+* Once the job has finished you can find the output in a directory that looks similar to ./WeatherPipeJob2015-12-21T06.07.824 
+* If you used the default analysis the output will be in jsonOutputFile
 
 
 <a name="ResearcherMapReduceAnalysis"></a>
@@ -112,6 +114,8 @@ The outputFileWriter function will receive the return value of the **LAST** outp
 
 
 ## Running WeatherPipe
+
+### Output Directory
 
 ### Example Command Line
 
