@@ -17,7 +17,7 @@ With these steps to get started you can run a simple analysis from the examples.
 <a name="ResearcherMapReduceAnalysis"></a>
 ## ResearcherMapReduceAnalysis
 
-The [ResearcherMapReduceAnalysis file](https://github.com/stephenlienharrell/WeatherPipe/blob/master/WeatherPipe/src/main/dist/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java) contains the analysis on the NEXRAD data set. After the data has been [marshaled](#marshaling) it is passed as input to the [mapper](#mapping) which runs the mapAnalyze function from the ResearcherMapReduceAnalysis file
+The [ResearcherMapReduceAnalysis file](https://github.com/stephenlienharrell/WeatherPipe/blob/master/WeatherPipe/src/main/dist/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java) contains the analysis on the NEXRAD data set. After the data has been [marshaled](#marshaling) it is passed as input to the [mapper](#mapping) which runs the mapAnalyze function from the ResearcherMapReduceAnalysis file. The output of the mapAnalyze function is then sent to the reducer which runs the reduceAnalyze function. 
 
 ### Data Passing/Generics
 The [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis) uses [generics](https://en.wikipedia.org/wiki/Generics_in_Java) to allow the user to pass arbitrary data types between the mapper, reducer and output file writer. Here is an empty class to illustrates the types. I will use TYPEA and TYPEB to illustrate what needs to change with different types. 
@@ -62,10 +62,10 @@ You can find these maven artifacts on site like [mvnrepo](http://mvnrepository.c
 9. Start writing your analysis
 
 
-## Flow of Tool
+## Order of Operations in WeatherPipe
 
 ### Compiling MapReduce Jar
-WeatherPipe compiles the MapReduce Jar and uploads it to the 
+WeatherPipe compiles the MapReduce Jar and uploads it. It does this using gradle. The MapReduce jar can be relatively large because all supporting libraries must be packaged inside it.
 
 <a name="marshaling"></a>
 ### Marshaling the NEXRAD data
@@ -73,10 +73,11 @@ WeatherPipe compiles the MapReduce Jar and uploads it to the
 This tool searches through the [archive of NEXRAD data on S3](https://aws.amazon.com/noaa-big-data/nexrad/). It looks for specific NEXRAD stations and finds blocks of time at those stations using a start and end time. Once the list of matching NEXRAD files are found, they are uploaded and used as the input for the analysis.
 
 ### Running the MapReduce Job
+WeatherPipe will read your aws credentials file, create a new s3 bucket and upload the MapReduce jar and Input file to that bucket. The bucket will also be used for the raw output. Once all files are in place WeatherPipe contacts the EMR web service and starts a job based on the config file/command line parameters you have given. WeatherPipe then monitors the job until it's completion.
 
 <a name="mapping"></a>
 ### Mapping
-The tool provides an interface so the user does not have to deal with the inputs and outputs using MapReduce. The mapper opens the NETCDF file, does some basic checking to see if it is valid, then passes the open NETCDF file to the [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis). The Mapper then takes the output from that analysis and sends it to the reducer. 
+WeatherPipe provides an interface so the user does not have to deal with the inputs and outputs using MapReduce. The mapper opens the NEXRAD NETCDF file, does some basic checking to see if it is valid, then passes the open NETCDF file to the [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis). The Mapper then takes the output from that analysis and sends it to the reducer. 
 
 In general as much as possible should be done in the Mapper. The parallelism comes from the Mapper. The reducer is one instance taking in all data from all the Mappers and doing a final analysis it so it is decidedly not parallel. 
 
@@ -105,14 +106,12 @@ In the way WeatherPipe has been implemented you would need to do something like 
         return totalSum/numElements;
     }
 
-A few things to note about this method. We are not aware of when the last element has come in. So we must plan for each run to be the last time it is run and give valid output based on whatever data is available now. 
+The lesson here is that the code is not aware of when the last element has come in. So we must plan for each run to be the last time it is run and give valid output based on whatever data is available now. 
 
 <a name="writingoutput"></a>
 ### Writing Output
 
-The outputFileWriter function will receive the return value of the **LAST** output of reduceAnalyze. You then can write that out however you would like. Where the mapAnalyze and reduceAnalyze were executed on the cluster, outputFileWriter is executed wherever you are running WeatherPipe and the function gives you the output directory locally where you can write whatever you would like. There are examples for writing both JSON files as well as NETCDF files. Be aware that the NETCDF files do require the C NETCDF library to be [installed](https://www.unidata.ucar.edu/software/netcdf/docs/netcdf-install/) on your client machine. NETCDF is provided by [HomeBrew](http://brew.sh/) for Mac and the [EPEL Repo](https://fedoraproject.org/wiki/EPEL) for Fedora/CentOS/RHEL.
-
-
+The outputFileWriter function will receive the return value of the **LAST** output of reduceAnalyze. You then can write that out however you would like. Where the mapAnalyze and reduceAnalyze were executed on the cluster, outputFileWriter is executed wherever you are running WeatherPipe and the function gives you the output directory locally where you can write whatever you would like. There are examples for writing both JSON files as well as NETCDF files. Be aware that writing a NETCDF file requires the C NETCDF library to be [installed](https://www.unidata.ucar.edu/software/netcdf/docs/netcdf-install/) on your client machine. NETCDF is provided by [HomeBrew](http://brew.sh/) for Mac and the [EPEL Repo](https://fedoraproject.org/wiki/EPEL) for Fedora/CentOS/RHEL.
 
 
 ## Running WeatherPipe
