@@ -1,9 +1,20 @@
-## Getting Started
+## Instructions for Getting Started
+With these steps to get started you can run a simple analysis from the examples. This will help you make sure you have all of the proper permissions and settings before starting to write your own analysis. 
+
+1. Download the WeatherPipe Tool from [here](https://github.com/stephenlienharrell/WeatherPipe/releases) and unzip it
+* Download and install the [AWS command line tools](https://aws.amazon.com/cli/)
+* Download and install [gradle](http://gradle.org/gradle-download/). Gradle can be unzipped and used as is, but the gradle bin directory must be set in your $PATH or WeatherPipe will not work. 
+* Create an [AWS account](http://aws.amazon.com/)
+* Run $ [aws configure](http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-getting-started.html) to set your AWS credentials.
+* Create default EMR roles by running $ aws emr create-default-roles 
+* Copy an example analysis from the WeatherPipe/ExampleAnalysis directory to WeatherPipe/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java OR use the one that is provided by default.
+* In the WeatherPipe/bin directory you can run ./WeatherPipe -s "01/01/2010 07:30:00" -e "01/01/2010 23:00:00" -st KIND
+
 
 <a name="ResearcherMapReduceAnalysis"></a>
 ## ResearcherMapReduceAnalysis
 
-The [ResearcherMapReduceAnalysis file](https://github.com/stephenlienharrell/WeatherPipe/blob/master/WeatherPipe/src/main/dist/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java) contains the analysis on the NEXRAD data set. After the data has been [marshaled](#marshaling) 
+The [ResearcherMapReduceAnalysis file](https://github.com/stephenlienharrell/WeatherPipe/blob/master/WeatherPipe/src/main/dist/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java) contains the analysis on the NEXRAD data set. After the data has been [marshaled](#marshaling) it is passed as input to the [mapper](#mapping) which runs the mapAnalyze function from the ResearcherMapReduceAnalysis file
 
 ### Data Passing/Generics
 The [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis) uses [generics](https://en.wikipedia.org/wiki/Generics_in_Java) to allow the user to pass arbitrary data types between the mapper, reducer and output file writer. Here is an empty class to illustrates the types. I will use TYPEA and TYPEB to illustrate what needs to change with different types. 
@@ -59,11 +70,13 @@ This tool searches through the [archive of NEXRAD data on S3](https://aws.amazon
 
 ### Running the MapReduce Job
 
+<a name="mapping"></a>
 ### Mapping
 The tool provides an interface so the user does not have to deal with the inputs and outputs using MapReduce. The mapper opens the NETCDF file, does some basic checking to see if it is valid, then passes the open NETCDF file to the [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis). The Mapper then takes the output from that analysis and sends it to the reducer. 
 
 In general as much as possible should be done in the Mapper. The parallelism comes from the Mapper. The reducer is one instance taking in all data from all the Mappers and doing a final analysis it so it is decidedly not parallel. 
 
+<a name="reducing"></a>
 ### Reducing
 The reducer takes output from each mapper. It then instantiates [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis) and runs the reduceAnalyze function in a loop. The significance of this is that you can persist data through each run of the reduceAnalyze function by using class variables in the ResearcherMapReduceAnalysis class. Depending on the analysis this can be less than optimal. For instance in a normal average function you may see something like this:
 
@@ -90,6 +103,7 @@ In the way WeatherPipe has been implemented you would need to do something like 
 
 A few things to note about this method. We are not aware of when the last element has come in. So we must plan for each run to be the last time it is run and give valid output based on whatever data is available now. 
 
+<a name="writingoutput"></a>
 ### Writing Output
 
 The outputFileWriter function will receive the return value of the **LAST** output of reduceAnalyze. You then can write that out however you would like. Where the mapAnalyze and reduceAnalyze were executed on the cluster, outputFileWriter is executed wherever you are running WeatherPipe and the function gives you the output directory locally where you can write whatever you would like. There are examples for writing both JSON files as well as NETCDF files. Be aware that the NETCDF files do require the C NETCDF library to be [installed](https://www.unidata.ucar.edu/software/netcdf/docs/netcdf-install/) on your client machine. NETCDF is provided by [HomeBrew](http://brew.sh/) for Mac and the [EPEL Repo](https://fedoraproject.org/wiki/EPEL) for Fedora/CentOS/RHEL.
@@ -109,7 +123,10 @@ The flags are:
 
 ### EMR Flags
 
+### Config File
+
 ### Output from WeatherPipe Help
+<pre>
 $ WeatherPipe --help
 usage: WeatherPipe [-b <arg>] [-c <arg>] [-e <arg>] [-h] [-i <arg>] [-id
        <arg>] [-s <arg>] [-st <arg>] [-t <arg>]
@@ -134,3 +151,4 @@ usage: WeatherPipe [-b <arg>] [-c <arg>] [-e <arg>] [-h] [-i <arg>] [-id
 
 Please report issues at
 https://github.com/stephenlienharrell/WeatherPipe/issues
+</pre>
