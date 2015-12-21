@@ -25,7 +25,7 @@ TYPEA is defined as the output of the mapper and input of the reducer. TYPEB is 
 TYPEA and TYPEB can only be types that are [serializable](http://www.tutorialspoint.com/java/java_serialization.htm)
 
 ### Adding new libraries
-In order to add new libraries you must add them to the build.gradle file. There is a stanza that looks like this:
+You may want to use other libraries in your analysis. In order to add new libraries you must add them to the build.gradle file. There is a stanza that looks like this:
 
     dependencies {
         compile 'com.amazonaws:aws-java-sdk:1.10.30'
