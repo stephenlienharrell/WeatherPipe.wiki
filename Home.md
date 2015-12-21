@@ -1,7 +1,9 @@
+## Getting Started
+
 <a name="ResearcherMapReduceAnalysis"></a>
 ## ResearcherMapReduceAnalysis
 
-This file contains the analysis on the NEXRAD data set. After the data has been [marshaled](#marshaling)
+The [ResearcherMapReduceAnalysis file](https://github.com/stephenlienharrell/WeatherPipe/blob/master/WeatherPipe/src/main/dist/WeatherPipeMapReduce/src/main/java/edu/purdue/eaps/weatherpipe/weatherpipemapreduce/ResearcherMapReduceAnalysis.java) contains the analysis on the NEXRAD data set. After the data has been [marshaled](#marshaling) 
 
 ### Data Passing/Generics
 The [ResearcherMapReduceAnalysis](#ResearcherMapReduceAnalysis) uses [generics](https://en.wikipedia.org/wiki/Generics_in_Java) to allow the user to pass arbitrary data types between the mapper, reducer and output file writer. Here is an empty class to illustrates the types. I will use TYPEA and TYPEB to illustrate what needs to change with different types. 
@@ -32,15 +34,23 @@ In order to add new libraries you must add them to the build.gradle file. There 
 
 You can find these maven artifacts on site like [mvnrepo](http://mvnrepository.com/). Just add your maven artifact with the compile directive. Then when you run the tool again the appropriate libraries will be downloaded and wrapped into the MapReduce jar file. If you are using eclipse don't forget to run "gradle eclipse" to rebuild your class path.
 
-### Setting up Eclipse
+### Instructions for Setting up Eclipse with WeatherPipe
 
-
+1. Unzip the WeatherPipe.{zip|tar}
+2. cd WeatherPipe/WeatherPipeMapReduce/
+3. Run gradle eclipse
+4. Open Eclipse
+5. File -> Import -> General -> Existing Projects Into Workspace
+6. Select WeatherPipe/WeatherPipeMapReduce/ -> Open
+7. Click Finish
+8. Find ResearcherMapReduceAnalysis
+9. Start writing your analysis
 
 
 ## Flow of Tool
 
 ### Compiling MapReduce Jar
-
+WeatherPipe compiles the MapReduce Jar and uploads it to the 
 
 <a name="marshaling"></a>
 ### Marshaling the NEXRAD data
