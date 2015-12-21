@@ -76,7 +76,7 @@ WeatherPipe compiles the MapReduce Jar and uploads it. It does this using gradle
 This tool searches through the [archive of NEXRAD data on S3](https://aws.amazon.com/noaa-big-data/nexrad/). It looks for specific NEXRAD stations and finds blocks of time at those stations using a start and end time. Once the list of matching NEXRAD files are found, they are uploaded and used as the input for the analysis.
 
 ### Running the MapReduce Job
-WeatherPipe will read your aws credentials file, create a new s3 bucket and upload the MapReduce jar and Input file to that bucket. The bucket will also be used for the raw output. Once all files are in place WeatherPipe contacts the EMR web service and starts a job based on the config file/command line parameters you have given. WeatherPipe then monitors the job until it's completion.
+WeatherPipe will read your AWS credentials file, create a new s3 bucket and upload the MapReduce jar and Input file to that bucket. The bucket will also be used for the raw output. Once all files are in place WeatherPipe contacts the EMR web service and starts a job based on the config file/command line parameters you have given. WeatherPipe then monitors the job until it's completion.
 
 <a name="mapping"></a>
 ### Mapping
@@ -119,44 +119,44 @@ The outputFileWriter function will receive the return value of the **LAST** outp
 
 ## Running WeatherPipe
 
-### Output Directory
-
 ### Example Command Line
+The minimum command line you need to get the analysis running is start_time, end_time and station. 
+
+$ WeatherPipe -s "21/02/2010 07:30:00" -e "21/02/2010 23:00:00" -st KIND
+
+Other flags allow you to set EMR settings and change names of jobs and S3 buckets.
 
 ### Analysis Flags/Config Options
 Analysis flags deal with the marshaling of NEXRAD data for the analysis, for instance choosing a radar station. The config options match the long name flags.
 
 The flags are:
-* -s,--start_time - Th
+* -s,--start_time - Start search boundary for NEXRAD data search. Date Format is dd/MM/yyyy HH:mm:ss
+* -e,--end_time - End search boundary for NEXRAD data search. Date Format is dd/MM/yyyy HH:mm:ss
+* -st,--station - Radar station abbreviation ex. "KIND"
 
-### EMR Flags
+### EMR Flags/Config Options
+EMR flags are settings that are used in the running of the MapReduce job
+
+The flags are:
+
+* -b,--bucket_name - Bucket name in S3 to place input and output data. Will be auto-generated if not given
+* -i,--instance_count - The amount of instances to run the analysis on. Default is 1.
+* -t,--instance_type - Instance type for EMR job. Default is c3.xlarge. See options here: https://aws.amazon.com/elasticmapreduce/pricing/
+
+### Other Flags
+These flags are not valid in the config file
+
+* -c,--config_file - Location of config file
+* -h,--help - Print help message
+* -id,--job_id - Name of this particular job, a random one will be generated if not given. This must be unique in reference to other jobs.
+
 
 ### Config File
+A config file is available called WeatherPipe.ini. It can be used to set parameters for the analysis or EMR. It can be loaded with -c or if the config file exists in the current working directory when the job is run. Any command line flags will override parameters in the config file.
 
-### Output from WeatherPipe Help
-<pre>
-$ WeatherPipe --help
-usage: WeatherPipe [-b <arg>] [-c <arg>] [-e <arg>] [-h] [-i <arg>] [-id
-       <arg>] [-s <arg>] [-st <arg>] [-t <arg>]
- -b,--bucket_name <arg>      Bucket name in S3 to place input and output
-                             data. Will be auto-generated if not given
- -c,--config_file <arg>      Location of config file
- -e,--end_time <arg>         End search boundary for NEXRAD data search.
-                             Date Format is dd/MM/yyyy HH:mm:ss
- -h,--help                   Print this help message
- -i,--instance_count <arg>   The amount of instances to run the analysis
-                             on. Default is 1.
- -id,--job_id <arg>          Name of this particular job, a random one
-                             will be generated if not given. This must be
-                             unique in reference to other jobs.
- -s,--start_time <arg>       Start search boundary for NEXRAD data search.
-                             Date Format is dd/MM/yyyy HH:mm:ss
- -st,--station <arg>         Radar station abbreviation ex. "KIND"
- -t,--instance_type <arg>    Instance type for EMR job. Default is
-                             c3.xlarge. See options here:
-                             https://aws.amazon.com/elasticmapreduce/prici
-                             ng/
+### Output Directory and Logs
+The output directory will be put in the current working directory. If logs are created they will be downloaded at the successful or unsuccessful termination of the job. There are two relevant directories in regards to the log files:
 
-Please report issues at
-https://github.com/stephenlienharrell/WeatherPipe/issues
-</pre>
+1. The MapReduce stdout and stderr logs are in logs/localjobid/emrjobid/steps/1/ ex. logs/2015-12-21T06.19.411.log/j-1YSXQE0T0EV49/steps/1/
+
+The directory also contains the job setup files (the input file and MapReduce jar). The raw output file, which is a base64 encoded data structure is also in the directory. This directory is the one passed to the outputDir input parameter for the outputFileWriter function in the ResearchMapReduceAnalysis class. 
